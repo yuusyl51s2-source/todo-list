@@ -1,1236 +1,1424 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
-<head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2487.2">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+<!DOCTYPE html>
+<html lang="ja">
+
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> to do list </title>
+
+<!-- 👇 SVGをそのままアイコンとして埋め込む（画像ファイル不要） -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23FAF8F5'/%3E%3Cg fill='none' stroke='%23C8B9B0' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='44,52 52,60 66,44'/%3E%3Cline x1='82' y1='52' x2='136' y2='52'/%3E%3Ccircle cx='54' cy='90' r='10'/%3E%3Cline x1='82' y1='90' x2='136' y2='90'/%3E%3Ccircle cx='54' cy='128' r='10'/%3E%3Cline x1='82' y1='128' x2='136' y2='128'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23FAF8F5'/%3E%3Cg fill='none' stroke='%23C8B9B0' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='44,52 52,60 66,44'/%3E%3Cline x1='82' y1='52' x2='136' y2='52'/%3E%3Ccircle cx='54' cy='90' r='10'/%3E%3Cline x1='82' y1='90' x2='136' y2='90'/%3E%3Ccircle cx='54' cy='128' r='10'/%3E%3Cline x1='82' y1='128' x2='136' y2='128'/%3E%3C/g%3E%3C/svg%3E">
+
+  <!-- Google Fonts: M PLUS Rounded 1c -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       カラーパレット & ベーススタイル（濃い茶色文字 & 淡色ベージュ）
+       ========================================================= */
+    :root {
+      --bg-main: #FAF8F5;          /* 全体背景: オフホワイト */
+      --bg-card: #F2EBE1;          /* カード・枠背景: 薄ベージュ */
+      --bg-card-sub: #E8DFD3;      /* 入力欄・サブカード背景: やや濃いめの薄ベージュ */
+      
+      --text-main: #3D312A;        /* メインテキスト: 濃いダークブラウン */
+      --text-sub: #6B5B52;         /* サブテキスト・日付など: ブラウン */
+      --text-muted: #8C7A70;       /* 補足・プレースホルダー: マイルドブラウン */
+      --text-done: #9C8C83;        /* 完了線テキスト */
+
+      --btn-bg: #8C7A70;           /* プライマリボタン背景 */
+      --btn-text: #FFFFFF;         /* ボタン内白文字 */
+      --btn-hover: #736359;
+      --border-color: #DDD4C8;     /* 淡いボーダーライン */
+      --border-focus: #B5A499;
+
+      /* パステル・ペールトーンカラーセット */
+      --cat-rose-bg: #F9ECEC; --cat-rose-border: #E8C8C8; --cat-rose-text: #6B3D3D;
+      --cat-honey-bg: #FCF4E3; --cat-honey-border: #F0DAAD; --cat-honey-text: #6B5424;
+      --cat-sage-bg: #EEF4EE; --cat-sage-border: #C6DBC6; --cat-sage-text: #3D5A3D;
+      --cat-lavender-bg: #F3EEF8; --cat-lavender-border: #D8C8EA; --cat-lavender-text: #523D6B;
+      --cat-mint-bg: #E8F5F1; --cat-mint-border: #BCE2D7; --cat-mint-text: #2D5A4E;
+      --cat-apricot-bg: #FAF0E6; --cat-apricot-border: #F2D0B6; --cat-apricot-text: #6B422D;
+      --cat-sky-bg: #EBF3F9; --cat-sky-border: #BCD6EA; --cat-sky-text: #2D526B;
+      --cat-tea-bg: #F4EFEB; --cat-tea-border: #D3C5B8; --cat-tea-text: #5A4C44;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'M PLUS Rounded 1c', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+    }
+
+    body {
+      background-color: var(--bg-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 800px;
+    }
+
+    /* 統一SVGアイコン用共通スタイル */
+    .icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .icon svg {
+      width: 1.1rem;
+      height: 1.1rem;
+      fill: none;
+      stroke: var(--text-main);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .icon-sm svg { width: 0.85rem; height: 0.85rem; }
+    .icon-sub svg { stroke: var(--text-sub); }
+    .icon-white svg { stroke: #FFFFFF; }
+
+    /* ---------------------------------------------------------
+       ヘッダー・ワークスペース切替領域
+       --------------------------------------------------------- */
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--bg-card);
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 15px rgba(61, 49, 42, 0.03);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .workspace-selector-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .workspace-select {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-color);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s;
+      max-width: 200px;
+    }
+
+    .workspace-select:focus {
+      border-color: var(--border-focus);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: #FFFFFF;
+      color: var(--text-main);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-sub);
+    }
+
+    .btn-icon-only {
+      padding: 6px 8px;
+      min-width: 34px;
+      min-height: 34px;
+    }
+
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text) !important;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--btn-hover);
+    }
+
+    .btn-danger {
+      background: #FDF2F2;
+      color: #903D3D !important;
+      border-color: #F8D7D7;
+    }
+
+    .btn-danger:hover {
+      background: #F8E5E5;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* ---------------------------------------------------------
+       タスク入力カード
+       --------------------------------------------------------- */
+    .add-card {
+      background: #FFFFFF;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 16px;
+      box-shadow: 0 4px 15px rgba(61, 49, 42, 0.02);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="date"], select {
+      padding: 7px 10px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      background: var(--bg-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    input[type="text"]:focus, input[type="date"]:focus, select:focus {
+      border-color: var(--border-focus);
+      background: #FFFFFF;
+    }
+
+    .input-title { flex: 1; min-width: 180px; }
+    .input-cat { min-width: 130px; }
+    .input-date { min-width: 130px; }
+    .input-notify { min-width: 110px; }
+
+    /* ---------------------------------------------------------
+       フィルタータブ
+       --------------------------------------------------------- */
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: thin;
+    }
+
+    .filter-tab {
+      padding: 4px 10px;
+      border-radius: 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .filter-tab.active {
+      background: var(--btn-bg);
+      color: #FFFFFF !important;
+      border-color: var(--btn-bg);
+    }
+
+    /* ---------------------------------------------------------
+       コンパクトタスクリスト表示
+       --------------------------------------------------------- */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .task-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(61, 49, 42, 0.02);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .task-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(61, 49, 42, 0.04);
+    }
+
+    .task-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--btn-bg);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .task-main-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: break-all;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-done);
+    }
+
+    .cat-badge-mini {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .task-sub-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .date-badge {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .date-badge.urgent {
+      color: #903D3D;
+      font-weight: 700;
+    }
+
+    .date-badge.urgent svg { stroke: #903D3D; }
+
+    .notify-badge {
+      display: flex;
+      align-items: center;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .task-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.75;
+      transition: opacity 0.2s, background 0.2s;
+    }
+
+    .icon-btn:hover {
+      opacity: 1;
+      background: var(--bg-main);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 20px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px dashed var(--border-color);
+      font-size: 0.88rem;
+    }
+
+    /* ---------------------------------------------------------
+       モーダル画面
+       --------------------------------------------------------- */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(61, 49, 42, 0.35);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px 24px;
+      box-shadow: 0 10px 30px rgba(61, 49, 42, 0.15);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .cat-edit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-edit-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-main);
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .cat-edit-item input[type="text"] {
+      flex: 1;
+      padding: 4px 8px;
+      background: #FFFFFF;
+    }
+
+    /* カラーテーマ定義 */
+    .cat-color-rose { background-color: var(--cat-rose-bg); border-color: var(--cat-rose-border); color: var(--cat-rose-text); }
+    .cat-color-honey { background-color: var(--cat-honey-bg); border-color: var(--cat-honey-border); color: var(--cat-honey-text); }
+    .cat-color-sage { background-color: var(--cat-sage-bg); border-color: var(--cat-sage-border); color: var(--cat-sage-text); }
+    .cat-color-lavender { background-color: var(--cat-lavender-bg); border-color: var(--cat-lavender-border); color: var(--cat-lavender-text); }
+    .cat-color-mint { background-color: var(--cat-mint-bg); border-color: var(--cat-mint-border); color: var(--cat-mint-text); }
+    .cat-color-apricot { background-color: var(--cat-apricot-bg); border-color: var(--cat-apricot-border); color: var(--cat-apricot-text); }
+    .cat-color-sky { background-color: var(--cat-sky-bg); border-color: var(--cat-sky-border); color: var(--cat-sky-text); }
+    .cat-color-tea { background-color: var(--cat-tea-bg); border-color: var(--cat-tea-border); color: var(--cat-tea-text); }
+
+    textarea.json-textarea {
+      width: 100%;
+      height: 130px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      background: var(--bg-main);
+      resize: vertical;
+    }
+
+    .trash-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-main);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+    }
+
+    .trash-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px 6px; }
+      .workspace-select { max-width: 150px; }
+      .input-row { flex-direction: column; align-items: stretch; }
+      .task-content { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .task-sub-info { width: 100%; justify-content: space-between; }
+    }
   </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="ja"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;やさしい淡色 ToDo - リマインダー通知付き&lt;/title&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Google Fonts: M PLUS Rounded 1c --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&amp;display=swap" rel="stylesheet"&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">       </span>カラーパレット &amp; ベーススタイル（濃い茶色文字 &amp; 淡色ベージュ）</p>
-<p class="p1"><span class="Apple-converted-space">       </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>/* メインベースカラー */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg-main: #FAF8F5;<span class="Apple-converted-space">          </span>/* 全体背景: オフホワイト */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg-card: #F2EBE1;<span class="Apple-converted-space">          </span>/* カード・枠背景: 薄ベージュ */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg-card-sub: #E8DFD3;<span class="Apple-converted-space">      </span>/* 入力欄・サブカード背景: やや濃いめの薄ベージュ */</p>
-<p class="p2"><span class="Apple-converted-space">      </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>/* 濃い茶色のテキストカラー */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text-main: #3D312A;<span class="Apple-converted-space">        </span>/* メインテキスト: 濃いダークブラウン */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text-sub: #6B5B52; <span class="Apple-converted-space">        </span>/* サブテキスト・日付など: ブラウン */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text-muted: #8C7A70; <span class="Apple-converted-space">      </span>/* 補足・プレースホルダー: マイルドブラウン */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text-done: #9C8C83;<span class="Apple-converted-space">        </span>/* 完了線テキスト */</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>/* アクセント・ボタン色 */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--btn-bg: #8C7A70; <span class="Apple-converted-space">          </span>/* プライマリボタン背景 */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--btn-text: #FFFFFF; <span class="Apple-converted-space">        </span>/* ボタン内白文字 */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--btn-hover: #736359;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--border-color: #DDD4C8; <span class="Apple-converted-space">    </span>/* 淡いボーダーライン */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--border-focus: #B5A499;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>/* パステル・ペールトーンカラーセット（カテゴリ用） */</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--cat-rose-bg: #F9ECEC; --cat-rose-border: #E8C8C8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--cat-honey-bg: #FCF4E3; --cat-honey-border: #F0DAAD;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--cat-sage-bg: #EEF4EE; --cat-sage-border: #C6DBC6;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--cat-lavender-bg: #F3EEF8; --cat-lavender-border: #D8C8EA;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--cat-mint-bg: #E8F5F1; --cat-mint-border: #BCE2D7;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--cat-apricot-bg: #FAF0E6; --cat-apricot-border: #F2D0B6;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--cat-sky-bg: #EBF3F9; --cat-sky-border: #BCD6EA;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--cat-tea-bg: #F4EFEB; --cat-tea-border: #D3C5B8;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>* {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-sizing: border-box;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-family: 'M PLUS Rounded 1c', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-main);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background-color: var(--bg-main);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>min-height: 100vh;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 24px 16px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.app-container {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 800px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* ---------------------------------------------------------</p>
-<p class="p1"><span class="Apple-converted-space">       </span>ヘッダー・ワークスペース（タスク表）切替領域</p>
-<p class="p1"><span class="Apple-converted-space">       </span>--------------------------------------------------------- */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>header {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 24px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg-card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 4px 15px rgba(61, 49, 42, 0.03);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.top-bar {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.workspace-selector-wrapper {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.workspace-select {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #FFFFFF;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1.5px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.15rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>outline: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.2s;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 280px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.workspace-select:focus {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--border-focus);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header-actions {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* ボタン共通パーツ */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.88rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #FFFFFF;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-main);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.2s ease;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn:hover {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg-card-sub);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--btn-bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--btn-text) !important;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary:hover {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--btn-hover);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-notify {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #FFF8E7;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: #F0DAAD;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-notify.active {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #EAF5EA;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: #C6DBC6;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #386B38 !important;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-danger {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #FDF2F2;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #C55A5A !important;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: #F8D7D7;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-danger:hover {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #F8E5E5;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-sm {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 4px 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.8rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* ---------------------------------------------------------</p>
-<p class="p1"><span class="Apple-converted-space">       </span>タスク入力カード</p>
-<p class="p1"><span class="Apple-converted-space">       </span>--------------------------------------------------------- */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.add-card {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #FFFFFF;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 24px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 4px 15px rgba(61, 49, 42, 0.02);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.add-card-title {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.95rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-sub);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.input-group {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.input-row {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>input[type="text"], input[type="date"], select {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1.5px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.92rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg-main);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>outline: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: border-color 0.2s;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>input[type="text"]::placeholder {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-muted);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>input[type="text"]:focus, input[type="date"]:focus, select:focus {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--border-focus);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #FFFFFF;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.input-title {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>min-width: 220px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.input-cat, .input-date {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>min-width: 150px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-add {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-self: flex-end;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 20px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* ---------------------------------------------------------</p>
-<p class="p1"><span class="Apple-converted-space">       </span>フィルタータブ</p>
-<p class="p1"><span class="Apple-converted-space">       </span>--------------------------------------------------------- */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.filter-tabs {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow-x: auto;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-bottom: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>scrollbar-width: thin;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.filter-tab {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg-card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.2s;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.filter-tab.active {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--btn-bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #FFFFFF !important;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--btn-bg);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* ---------------------------------------------------------</p>
-<p class="p1"><span class="Apple-converted-space">       </span>タスクリスト表示</p>
-<p class="p1"><span class="Apple-converted-space">       </span>--------------------------------------------------------- */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.task-list {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.task-item {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #FFFFFF;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 14px 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 2px 8px rgba(61, 49, 42, 0.02);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: transform 0.15s, box-shadow 0.15s;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.task-item:hover {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transform: translateY(-1px);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 4px 12px rgba(61, 49, 42, 0.05);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.task-checkbox {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>accent-color: var(--btn-bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.task-content {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.task-title {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.95rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 500;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>word-break: break-all;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.task-item.completed .task-title {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-decoration: line-through;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-done);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.task-meta {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-badge {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 3px 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.75rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid transparent;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.date-badge {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.78rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-sub);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.date-badge.urgent {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #B24242;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.task-item-actions {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-select-mini {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 4px 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.8rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg-main);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.icon-btn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>opacity: 0.6;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: opacity 0.2s;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.icon-btn:hover {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>opacity: 1;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.empty-state {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 40px 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg-card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px dashed var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* ---------------------------------------------------------</p>
-<p class="p1"><span class="Apple-converted-space">       </span>モーダル画面</p>
-<p class="p1"><span class="Apple-converted-space">       </span>--------------------------------------------------------- */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-overlay {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>top: 0; left: 0; right: 0; bottom: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(61, 49, 42, 0.35);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>z-index: 1000;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>opacity: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: opacity 0.2s ease;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-overlay.active {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>opacity: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: auto;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-card {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #FFFFFF;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 520px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 24px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 10px 30px rgba(61, 49, 42, 0.15);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-height: 85vh;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-header {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-bottom: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-title {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.1rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-body {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow-y: auto;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-right: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-edit-list {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-edit-item {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg-main);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-edit-item input[type="text"] {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #FFFFFF;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.color-picker-select {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* カラーテーマクラス */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-color-rose { background-color: var(--cat-rose-bg); border-color: var(--cat-rose-border); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-color-honey { background-color: var(--cat-honey-bg); border-color: var(--cat-honey-border); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-color-sage { background-color: var(--cat-sage-bg); border-color: var(--cat-sage-border); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-color-lavender { background-color: var(--cat-lavender-bg); border-color: var(--cat-lavender-border); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-color-mint { background-color: var(--cat-mint-bg); border-color: var(--cat-mint-border); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-color-apricot { background-color: var(--cat-apricot-bg); border-color: var(--cat-apricot-border); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-color-sky { background-color: var(--cat-sky-bg); border-color: var(--cat-sky-border); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-color-tea { background-color: var(--cat-tea-bg); border-color: var(--cat-tea-border); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>textarea.json-textarea {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 140px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1.5px solid var(--border-color);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-family: monospace;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.82rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg-main);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>resize: vertical;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>@media (max-width: 600px) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>body { padding: 12px 8px; }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.top-bar { flex-direction: column; align-items: stretch; }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.workspace-select { max-width: 100%; }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.header-actions { justify-content: flex-end; }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.input-row { flex-direction: column; }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.btn-add { width: 100%; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div class="app-container"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ヘッダー＆タスク表切替領域 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;header&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="top-bar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="workspace-selector-wrapper"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select id="workspaceSelect" class="workspace-select" onchange="switchWorkspace(this.value)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;!-- 動的生成 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-sm" onclick="promptCreateWorkspace()" title="新しいタスク管理表を作成"&gt;＋ 新規作成&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-sm" onclick="openWorkspaceManageModal()" title="現在のタスク表を管理"&gt;⚙ 管理&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="header-actions"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button id="notifyBtn" class="btn btn-sm btn-notify" onclick="requestNotificationPermission()"&gt;🔔 通知を許可&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-sm" onclick="openCatManageModal()"&gt;🏷️ カテゴリ編集&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-sm" onclick="openDataModal()"&gt;🔄 バックアップ&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/header&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- タスク追加カード --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="add-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="add-card-title"&gt;✨ 新しいタスクを追加&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="input-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="input-row"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="text" id="taskTitle" class="input-title" placeholder="やることを入力してください..." onkeydown="if(event.key==='Enter') addTask()"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="input-row"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select id="taskCategory" class="input-cat"&gt;&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="date" id="taskDueDate" class="input-date"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-primary btn-add" onclick="addTask()"&gt;追加する&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- フィルタータブ --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="filter-tabs" id="filterTabs"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- 動的生成 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- タスク一覧 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="task-list" id="taskList"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- 動的生成 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;!-- モーダル：カテゴリ管理 --&gt;</p>
-<p class="p1">&lt;div class="modal-overlay" id="catModal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-title"&gt;🏷️ カテゴリの編集・追加&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="icon-btn" onclick="closeModal('catModal')"&gt;✖&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal-body"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="cat-edit-list" id="catEditList"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- 動的生成 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn" style="width: 100%; margin-top: 8px;" onclick="addNewCategoryField()"&gt;＋ 新しいカテゴリを追加&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="margin-top: 16px; text-align: right;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-primary" onclick="saveCategories()"&gt;完了・保存&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;!-- モーダル：タスク表（ワークスペース）管理 --&gt;</p>
-<p class="p1">&lt;div class="modal-overlay" id="wsModal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-title"&gt;⚙ タスク管理表の設定&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="icon-btn" onclick="closeModal('wsModal')"&gt;✖&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal-body"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="display: flex; flex-direction: column; gap: 12px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label style="font-size: 0.9rem; font-weight: 700;"&gt;タスク表の名前:&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="text" id="wsNameInput" placeholder="例: プライベート、仕事、旅行準備"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;hr style="border: none; border-top: 1px solid var(--border-color); margin: 12px 0;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="display: flex; justify-content: space-between; align-items: center;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span style="font-size: 0.85rem; color: var(--text-sub);"&gt;このタスク表を削除する:&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-danger btn-sm" onclick="deleteCurrentWorkspace()"&gt;タスク表を削除&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="margin-top: 16px; text-align: right;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-primary" onclick="saveWorkspaceName()"&gt;保存&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;!-- モーダル：データ入出力 --&gt;</p>
-<p class="p1">&lt;div class="modal-overlay" id="dataModal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-title"&gt;🔄 データの出力・取り込み&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="icon-btn" onclick="closeModal('dataModal')"&gt;✖&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal-body"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;p style="font-size: 0.85rem; color: var(--text-sub);"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>すべてのタスク表とデータのバックアップ・復元を行えます。コピーして別の端末（スマホやPC）に貼り付けることができます。</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;textarea id="jsonArea" class="json-textarea" placeholder="ここにバックアップデータを貼り付け..."&gt;&lt;/textarea&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="display: flex; gap: 8px; flex-wrap: wrap;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn" onclick="copyDataText()"&gt;📋 データをコピー&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-primary" onclick="importDataText()"&gt;📥 データを復元・読み込み&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">     </span>カラーマスター＆デフォルト初期値設定</p>
-<p class="p1"><span class="Apple-converted-space">     </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const COLOR_OPTIONS = [</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ key: 'rose', name: 'ダスティローズ', class: 'cat-color-rose' },</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ key: 'honey', name: 'ハニーイエロー', class: 'cat-color-honey' },</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ key: 'sage', name: 'セージグリーン', class: 'cat-color-sage' },</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ key: 'lavender', name: 'ソフトラベンダー', class: 'cat-color-lavender' },</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ key: 'mint', name: 'ペパーミント', class: 'cat-color-mint' },</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ key: 'apricot', name: 'アプリコット', class: 'cat-color-apricot' },</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ key: 'sky', name: 'スカイブルー', class: 'cat-color-sky' },</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ key: 'tea', name: 'ミルクティー', class: 'cat-color-tea' }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const DEFAULT_CATEGORIES = [</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'cat_1', name: '🔴 今すぐ・1週間以内', color: 'rose' },</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'cat_2', name: '🟡 2週間〜1ヶ月以内', color: 'honey' },</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'cat_3', name: '🔵 半年以内', color: 'sage' },</p>
-<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'cat_4', name: '🟣 期限なし・暇な時', color: 'lavender' }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const STORAGE_KEY = 'pastel_multi_todo_app_data_v1';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const NOTIFIED_KEY = 'pastel_todo_notified_tasks_v1';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">     </span>アプリケーション状態（State）</p>
-<p class="p1"><span class="Apple-converted-space">     </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>let appState = {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>currentWorkspaceId: 'default_ws',</p>
-<p class="p1"><span class="Apple-converted-space">    </span>workspaces: {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>'default_ws': {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>id: 'default_ws',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>name: 'メインのタスク表',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>tasks: [</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ id: '1', title: '部屋の掃除・片付け', categoryId: 'cat_1', dueDate: getRelativeDateStr(2), completed: false },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ id: '2', title: '書類の整理と提出', categoryId: 'cat_2', dueDate: getRelativeDateStr(14), completed: false },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ id: '3', title: '資格試験の勉強・計画', categoryId: 'cat_3', dueDate: getRelativeDateStr(90), completed: false },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ id: '4', title: '読みたい本リストの作成', categoryId: 'cat_4', dueDate: '', completed: false }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>]</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>let activeFilter = 'ALL';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function getRelativeDateStr(addDays) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const d = new Date();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>d.setDate(d.getDate() + addDays);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return d.toISOString().split('T')[0];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">     </span>初期化・LocalStorage読み書き</p>
-<p class="p1"><span class="Apple-converted-space">     </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>function init() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>loadFromStorage();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderWorkspaceSelect();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderCategorySelect();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderFilterTabs();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>updateNotifyButtonUI();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// 通知の自動監視開始（起動時＋1時間ごと）</p>
-<p class="p1"><span class="Apple-converted-space">    </span>checkDueTasksForNotification();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>setInterval(checkDueTasksForNotification, 3600000);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function saveToStorage() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function loadFromStorage() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const data = localStorage.getItem(STORAGE_KEY);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (data) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const parsed = JSON.parse(data);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (parsed &amp;&amp; parsed.workspaces) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>appState = parsed;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} catch(e) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>console.error("Storage load failed:", e);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function getCurrentWorkspace() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (!appState.workspaces[appState.currentWorkspaceId]) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const keys = Object.keys(appState.workspaces);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (keys.length &gt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>appState.currentWorkspaceId = keys[0];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>appState.workspaces['default_ws'] = {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>id: 'default_ws',</p>
-<p class="p1"><span class="Apple-converted-space">          </span>name: 'メインのタスク表',</p>
-<p class="p1"><span class="Apple-converted-space">          </span>categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),</p>
-<p class="p1"><span class="Apple-converted-space">          </span>tasks: []</p>
-<p class="p1"><span class="Apple-converted-space">        </span>};</p>
-<p class="p1"><span class="Apple-converted-space">        </span>appState.currentWorkspaceId = 'default_ws';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return appState.workspaces[appState.currentWorkspaceId];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">     </span>通知（Notification）管理機能</p>
-<p class="p1"><span class="Apple-converted-space">     </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>function requestNotificationPermission() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (!("Notification" in window)) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>alert("お使いのブラウザは通知機能をサポートしていません。");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>Notification.requestPermission().then(permission =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>updateNotifyButtonUI();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (permission === "granted") {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>new Notification("🌸 通知が許可されました", {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>body: "タスクの期限が3日前になると、ここでお知らせします！",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>icon: "https://fav.farm/🌸"</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p1"><span class="Apple-converted-space">        </span>checkDueTasksForNotification();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else if (permission === "denied") {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>alert("ブラウザの設定で通知がブロックされています。ブラウザの設定から許可に変更してください。");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function updateNotifyButtonUI() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const btn = document.getElementById('notifyBtn');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (!("Notification" in window)) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>btn.style.display = 'none';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (Notification.permission === "granted") {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>btn.textContent = "🔔 通知オン";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>btn.classList.add("active");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>btn.textContent = "🔔 通知を許可";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>btn.classList.remove("active");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* 期限3日前の判定・通知発行ロジック */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>function checkDueTasksForNotification() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (!("Notification" in window) || Notification.permission !== "granted") return;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const today = new Date();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>today.setHours(0, 0, 0, 0);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let notifiedMap = {};</p>
-<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>notifiedMap = JSON.parse(localStorage.getItem(NOTIFIED_KEY) || '{}');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>} catch(e) {}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// 全てのタスク表をスキャン</p>
-<p class="p1"><span class="Apple-converted-space">    </span>Object.values(appState.workspaces).forEach(ws =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ws.tasks.forEach(task =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (task.completed || !task.dueDate) return;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const dueDate = new Date(task.dueDate + 'T00:00:00');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const diffTime = dueDate.getTime() - today.getTime();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 期限まで3日以内（3日, 2日, 1日, 当日, またはすでに期限超過）</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (diffDays &lt;= 3) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const notifyKey = `${task.id}_${task.dueDate}_${diffDays &lt;= 0 ? 'due' : diffDays}`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (!notifiedMap[notifyKey]) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>let message = '';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (diffDays &lt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>message = `【期限超過】「${task.title}」の期限が過ぎています！`;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>} else if (diffDays === 0) {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>message = `【本日が期限】「${task.title}」は今日が期限です！`;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>message = `【あと${diffDays}日】「${task.title}」の期限が近づいています（${task.dueDate}）`;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>new Notification(`⏰ タスクリマインダー (${ws.name})`, {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>body: message,</p>
-<p class="p1"><span class="Apple-converted-space">              </span>icon: "https://fav.farm/⏰"</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>notifiedMap[notifyKey] = true;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>localStorage.setItem(NOTIFIED_KEY, JSON.stringify(notifiedMap));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">     </span>ワークスペース（タスク表）操作</p>
-<p class="p1"><span class="Apple-converted-space">     </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>function renderWorkspaceSelect() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const select = document.getElementById('workspaceSelect');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>select.innerHTML = '';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>Object.values(appState.workspaces).forEach(ws =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const opt = document.createElement('option');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>opt.value = ws.id;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>opt.textContent = `📋 ${ws.name}`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (ws.id === appState.currentWorkspaceId) opt.selected = true;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>select.appendChild(opt);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function switchWorkspace(wsId) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (appState.workspaces[wsId]) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>appState.currentWorkspaceId = wsId;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>activeFilter = 'ALL';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveToStorage();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderCategorySelect();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderFilterTabs();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function promptCreateWorkspace() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const name = prompt("新しいタスク管理表の名前を入力してください:\n(例: 仕事用、プライベート、イベント準備)", "新しいタスク表");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (name &amp;&amp; name.trim()) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const newId = 'ws_' + Date.now();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>appState.workspaces[newId] = {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>id: newId,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>name: name.trim(),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>tasks: []</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>appState.currentWorkspaceId = newId;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>activeFilter = 'ALL';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveToStorage();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderWorkspaceSelect();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderCategorySelect();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderFilterTabs();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function openWorkspaceManageModal() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('wsNameInput').value = ws.name;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>openModal('wsModal');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function saveWorkspaceName() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const name = document.getElementById('wsNameInput').value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (name) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ws.name = name;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveToStorage();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderWorkspaceSelect();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>closeModal('wsModal');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function deleteCurrentWorkspace() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const keys = Object.keys(appState.workspaces);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (keys.length &lt;= 1) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>alert("これ以上タスク表を削除することはできません。（最低1つのタスク表が必要です）");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (confirm(`タスク表「${ws.name}」を削除してもよろしいですか？\n※ 含まれるすべてのタスクも削除されます。`)) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>delete appState.workspaces[ws.id];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>appState.currentWorkspaceId = Object.keys(appState.workspaces)[0];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveToStorage();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderWorkspaceSelect();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderCategorySelect();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderFilterTabs();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>closeModal('wsModal');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">     </span>UI レンダリング（カテゴリ・フィルター・タスク）</p>
-<p class="p1"><span class="Apple-converted-space">     </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>function renderCategorySelect() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const select = document.getElementById('taskCategory');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>select.innerHTML = '';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>ws.categories.forEach(cat =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const opt = document.createElement('option');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>opt.value = cat.id;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>opt.textContent = cat.name;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>select.appendChild(opt);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function renderFilterTabs() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const container = document.getElementById('filterTabs');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>container.innerHTML = '';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const allTab = document.createElement('button');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>allTab.className = `filter-tab ${activeFilter === 'ALL' ? 'active' : ''}`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>allTab.textContent = `すべて (${ws.tasks.length})`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>allTab.onclick = () =&gt; setFilter('ALL');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>container.appendChild(allTab);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>ws.categories.forEach(cat =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const count = ws.tasks.filter(t =&gt; t.categoryId === cat.id).length;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const tab = document.createElement('button');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>tab.className = `filter-tab ${activeFilter === cat.id ? 'active' : ''}`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>tab.textContent = `${cat.name} (${count})`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>tab.onclick = () =&gt; setFilter(cat.id);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>container.appendChild(tab);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function setFilter(catId) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>activeFilter = catId;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderFilterTabs();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function sortTasksByDueDate(tasks) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return tasks.slice().sort((a, b) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (a.completed !== b.completed) return a.completed ? 1 : -1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!a.dueDate &amp;&amp; !b.dueDate) return a.id - b.id;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!a.dueDate) return 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!b.dueDate) return -1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (a.dueDate !== b.dueDate) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return a.dueDate.localeCompare(b.dueDate);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return a.id - b.id;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function renderTasks() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const listEl = document.getElementById('taskList');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>listEl.innerHTML = '';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let filtered = ws.tasks;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (activeFilter !== 'ALL') {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>filtered = ws.tasks.filter(t =&gt; t.categoryId === activeFilter);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (filtered.length === 0) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>listEl.innerHTML = `&lt;div class="empty-state"&gt;🌸 タスクはありません&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const sorted = sortTasksByDueDate(filtered);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const todayStr = new Date().toISOString().split('T')[0];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>sorted.forEach(task =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const cat = ws.categories.find(c =&gt; c.id === task.categoryId) || { name: '未分類', color: 'tea' };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const colorObj = COLOR_OPTIONS.find(c =&gt; c.key === cat.color) || COLOR_OPTIONS[0];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>let dateHtml = '';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (task.dueDate) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const isUrgent = !task.completed &amp;&amp; task.dueDate &lt;= todayStr;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>dateHtml = `</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="date-badge ${isUrgent ? 'urgent' : ''}"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>📅 ${task.dueDate} ${isUrgent ? '⚠️' : ''}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>let catOptionsHtml = ws.categories.map(c =&gt; `</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;option value="${c.id}" ${c.id === task.categoryId ? 'selected' : ''}&gt;${c.name}&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>`).join('');</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const item = document.createElement('div');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>item.className = `task-item ${task.completed ? 'completed' : ''}`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>item.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask('${task.id}')"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="task-content"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="task-title"&gt;${escapeHtml(task.title)}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="task-meta"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="cat-badge ${colorObj.class}"&gt;${cat.name}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>${dateHtml}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="task-item-actions"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;select class="cat-select-mini" onchange="changeTaskCategory('${task.id}', this.value)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>${catOptionsHtml}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button class="icon-btn" onclick="deleteTask('${task.id}')" title="削除"&gt;🗑️&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>listEl.appendChild(item);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">     </span>タスクの追加・編集・削除</p>
-<p class="p1"><span class="Apple-converted-space">     </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>function addTask() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const titleInput = document.getElementById('taskTitle');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const catSelect = document.getElementById('taskCategory');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const dateInput = document.getElementById('taskDueDate');</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const title = titleInput.value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (!title) return;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const newTask = {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>id: String(Date.now()),</p>
-<p class="p1"><span class="Apple-converted-space">      </span>title: title,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>categoryId: catSelect.value || (ws.categories[0] ? ws.categories[0].id : ''),</p>
-<p class="p1"><span class="Apple-converted-space">      </span>dueDate: dateInput.value,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>completed: false</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>ws.tasks.push(newTask);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>saveToStorage();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>titleInput.value = '';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>dateInput.value = '';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderFilterTabs();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>checkDueTasksForNotification();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function toggleTask(id) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const task = ws.tasks.find(t =&gt; t.id === id);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (task) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>task.completed = !task.completed;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveToStorage();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function changeTaskCategory(taskId, newCatId) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const task = ws.tasks.find(t =&gt; t.id === taskId);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (task) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>task.categoryId = newCatId;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveToStorage();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderFilterTabs();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function deleteTask(id) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>ws.tasks = ws.tasks.filter(t =&gt; t.id !== id);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>saveToStorage();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderFilterTabs();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">     </span>カテゴリ編集モーダルの処理</p>
-<p class="p1"><span class="Apple-converted-space">     </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>let tempCategories = [];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function openCatManageModal() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>tempCategories = JSON.parse(JSON.stringify(ws.categories));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderCatEditList();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>openModal('catModal');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function renderCatEditList() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const container = document.getElementById('catEditList');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>container.innerHTML = '';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>tempCategories.forEach((cat, index) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const row = document.createElement('div');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>row.className = 'cat-edit-item';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>let colorOptionsHtml = COLOR_OPTIONS.map(co =&gt; `</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;option value="${co.key}" ${co.key === cat.color ? 'selected' : ''}&gt;${co.name}&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>`).join('');</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>row.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="text" value="${escapeHtml(cat.name)}" onchange="tempCategories[${index}].name = this.value.trim()"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select class="color-picker-select" onchange="tempCategories[${index}].color = this.value"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>${colorOptionsHtml}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="icon-btn" onclick="moveCategory(${index}, -1)" ${index === 0 ? 'disabled style="opacity:0.2"' : ''}&gt;⬆️&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="icon-btn" onclick="moveCategory(${index}, 1)" ${index === tempCategories.length - 1 ? 'disabled style="opacity:0.2"' : ''}&gt;⬇️&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="icon-btn" onclick="removeTempCategory(${index})"&gt;🗑️&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>container.appendChild(row);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function addNewCategoryField() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>tempCategories.push({</p>
-<p class="p1"><span class="Apple-converted-space">      </span>id: 'cat_' + Date.now(),</p>
-<p class="p1"><span class="Apple-converted-space">      </span>name: '新しいカテゴリ',</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: COLOR_OPTIONS[tempCategories.length % COLOR_OPTIONS.length].key</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderCatEditList();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function moveCategory(index, direction) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const targetIndex = index + direction;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (targetIndex &lt; 0 || targetIndex &gt;= tempCategories.length) return;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const temp = tempCategories[index];</p>
-<p class="p1"><span class="Apple-converted-space">    </span>tempCategories[index] = tempCategories[targetIndex];</p>
-<p class="p1"><span class="Apple-converted-space">    </span>tempCategories[targetIndex] = temp;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderCatEditList();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function removeTempCategory(index) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (tempCategories.length &lt;= 1) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>alert("カテゴリは最低1つ必要です。");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>tempCategories.splice(index, 1);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderCatEditList();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function saveCategories() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ws = getCurrentWorkspace();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>ws.categories = JSON.parse(JSON.stringify(tempCategories));</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const validIds = ws.categories.map(c =&gt; c.id);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const defaultCatId = ws.categories[0].id;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>ws.tasks.forEach(task =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!validIds.includes(task.categoryId)) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>task.categoryId = defaultCatId;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>saveToStorage();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderCategorySelect();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderFilterTabs();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>closeModal('catModal');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">     </span>バックアップ・インポート/エクスポート</p>
-<p class="p1"><span class="Apple-converted-space">     </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>function openDataModal() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('jsonArea').value = JSON.stringify(appState, null, 2);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>openModal('dataModal');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function copyDataText() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const area = document.getElementById('jsonArea');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>area.select();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.execCommand('copy');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>alert("バックアップデータをクリップボードにコピーしました！");</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function importDataText() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const text = document.getElementById('jsonArea').value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (!text) return;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const parsed = JSON.parse(text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (parsed &amp;&amp; parsed.workspaces) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>appState = parsed;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>saveToStorage();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>renderWorkspaceSelect();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>renderCategorySelect();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>renderFilterTabs();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>renderTasks();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>closeModal('dataModal');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>alert("データを正常に復元・更新しました！");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>alert("無効なデータ形式です。");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>} catch(e) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>alert("JSONデータの解析に失敗しました。正しくコピーされているかご確認ください。");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>/* =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">     </span>ヘルパー関数</p>
-<p class="p1"><span class="Apple-converted-space">     </span>========================================================= */</p>
-<p class="p1"><span class="Apple-converted-space">  </span>function openModal(id) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById(id).classList.add('active');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function closeModal(id) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById(id).classList.remove('active');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function escapeHtml(str) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return String(str)</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.replace(/&amp;/g, '&amp;amp;')</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.replace(/&lt;/g, '&amp;lt;')</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.replace(/&gt;/g, '&amp;gt;')</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.replace(/"/g, '&amp;quot;');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// アプリ起動</p>
-<p class="p1"><span class="Apple-converted-space">  </span>init();</p>
-<p class="p1">&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+
+<!-- SVG アイコン定義（濃い茶色一色） -->
+<svg style="display: none;">
+  <symbol id="icon-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></symbol>
+  <symbol id="icon-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
+  <symbol id="icon-tag" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></symbol>
+  <symbol id="icon-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></symbol>
+  <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></symbol>
+  <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></symbol>
+  <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></symbol>
+  <symbol id="icon-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></symbol>
+  <symbol id="icon-arrow-up" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></symbol>
+  <symbol id="icon-arrow-down" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></symbol>
+</svg>
+
+<!-- 過去のタスク名予測変換リスト -->
+<datalist id="taskTitleHistoryList"></datalist>
+
+<div class="app-container">
+  <!-- ヘッダー＆タスク表切替領域 -->
+  <header>
+    <div class="top-bar">
+      <div class="workspace-selector-wrapper">
+        <select id="workspaceSelect" class="workspace-select" onchange="switchWorkspace(this.value)">
+          <!-- 動的生成 -->
+        </select>
+        <button class="btn btn-icon-only" onclick="promptCreateWorkspace()" title="新規タスク表を作成">
+          <span class="icon"><svg><use href="#icon-plus"/></svg></span>
+        </button>
+        <button class="btn btn-icon-only" onclick="openWorkspaceManageModal()" title="タスク表の設定・管理">
+          <span class="icon"><svg><use href="#icon-settings"/></svg></span>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-icon-only" onclick="openTrashModal()" title="ゴミ箱（削除から1週間以内の復元）">
+          <span class="icon"><svg><use href="#icon-trash"/></svg></span>
+        </button>
+        <button class="btn btn-icon-only" onclick="openCatManageModal()" title="カテゴリの編集・管理">
+          <span class="icon"><svg><use href="#icon-tag"/></svg></span>
+        </button>
+        <button class="btn btn-icon-only" onclick="openDataModal()" title="データバックアップ・復元">
+          <span class="icon"><svg><use href="#icon-refresh"/></svg></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- タスク入力カード -->
+  <div class="add-card">
+    <div class="input-group">
+      <div class="input-row">
+        <input type="text" id="taskTitle" class="input-title" list="taskTitleHistoryList" placeholder="やることを入力（過去の入力候補が出ます）..." onkeydown="if(event.key==='Enter') addTask()">
+      </div>
+      <div class="input-row">
+        <select id="taskCategory" class="input-cat"></select>
+        <input type="date" id="taskDueDate" class="input-date" title="期限日">
+        <select id="taskNotifyEnable" class="input-notify" title="通知のオン/オフ">
+          <option value="true"> 通知あり</option>
+          <option value="false"> 通知なし</option>
+        </select>
+        <button class="btn btn-primary btn-icon-only" style="padding: 7px 14px;" onclick="addTask()" title="タスクを追加">
+          <span class="icon icon-white"><svg><use href="#icon-plus"/></svg></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- フィルタータブ -->
+  <div class="filter-tabs" id="filterTabs">
+    <!-- 動的生成 -->
+  </div>
+
+  <!-- タスク一覧 -->
+  <div class="task-list" id="taskList">
+    <!-- 動的生成 -->
+  </div>
+</div>
+
+<!-- モーダル：タスク完了確認用カスタムポップアップ -->
+<div class="modal-overlay" id="completeConfirmModal">
+  <div class="modal-card" style="max-width: 360px; text-align: center; padding: 24px;">
+    <div style="font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; color: var(--text-main);">✨ タスクの完了確認</div>
+    <p id="completeConfirmText" style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 20px; line-height: 1.4; white-space: pre-wrap;"></p>
+    <div style="display: flex; gap: 10px; justify-content: center;">
+      <button class="btn" style="flex: 1;" onclick="closeCompleteConfirm(false)">いいえ</button>
+      <button class="btn btn-primary" style="flex: 1;" onclick="closeCompleteConfirm(true)">はい（完了）</button>
+    </div>
+  </div>
+</div>
+
+<!-- モーダル：タスク編集 -->
+<div class="modal-overlay" id="editTaskModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="icon"><svg><use href="#icon-edit"/></svg></span> タスクの編集
+      </div>
+      <button class="icon-btn" onclick="closeModal('editTaskModal')">
+        <span class="icon"><svg><use href="#icon-close"/></svg></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editTaskId">
+      <div class="form-group">
+        <label>タスク名</label>
+        <input type="text" id="editTaskTitle" list="taskTitleHistoryList" placeholder="タスク名を入力">
+      </div>
+      <div class="form-group">
+        <label>カテゴリ</label>
+        <select id="editTaskCategory"></select>
+      </div>
+      <div class="form-group">
+        <label>期限日</label>
+        <input type="date" id="editTaskDueDate">
+      </div>
+      <div class="form-group">
+        <label>通知設定</label>
+        <select id="editTaskNotifyEnable">
+          <option value="true"> 通知あり（3日前19時＆当日朝5時）</option>
+          <option value="false"> 通知なし</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top: 16px; text-align: right;">
+      <button class="btn btn-primary" onclick="saveTaskEdit()">変更を保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- モーダル：ゴミ箱 -->
+<div class="modal-overlay" id="trashModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="icon"><svg><use href="#icon-trash"/></svg></span> ゴミ箱（1週間以内の削除タスク）
+      </div>
+      <button class="icon-btn" onclick="closeModal('trashModal')">
+        <span class="icon"><svg><use href="#icon-close"/></svg></span>
+      </button>
+    </div>
+    <div class="modal-body" id="trashList">
+      <!-- 動的生成 -->
+    </div>
+  </div>
+</div>
+
+<!-- モーダル：カテゴリ管理 -->
+<div class="modal-overlay" id="catModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="icon"><svg><use href="#icon-tag"/></svg></span> カテゴリの編集・追加
+      </div>
+      <button class="icon-btn" onclick="closeModal('catModal')">
+        <span class="icon"><svg><use href="#icon-close"/></svg></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="cat-edit-list" id="catEditList">
+        <!-- 動的生成 -->
+      </div>
+      <button class="btn" style="width: 100%; margin-top: 8px;" onclick="addNewCategoryField()">＋ 新しいカテゴリを追加</button>
+    </div>
+    <div style="margin-top: 16px; text-align: right;">
+      <button class="btn btn-primary" onclick="saveCategories()">完了・保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- モーダル：ワークスペース管理 -->
+<div class="modal-overlay" id="wsModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="icon"><svg><use href="#icon-settings"/></svg></span> タスク管理表の設定
+      </div>
+      <button class="icon-btn" onclick="closeModal('wsModal')">
+        <span class="icon"><svg><use href="#icon-close"/></svg></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>タスク表の名前:</label>
+        <input type="text" id="wsNameInput" placeholder="例: プライベート、仕事、旅行準備">
+      </div>
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin: 8px 0;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.85rem; color: var(--text-sub);">このタスク表を削除:</span>
+        <button class="btn btn-danger btn-sm" onclick="deleteCurrentWorkspace()">削除する</button>
+      </div>
+    </div>
+    <div style="margin-top: 16px; text-align: right;">
+      <button class="btn btn-primary" onclick="saveWorkspaceName()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- モーダル：データ入出力 -->
+<div class="modal-overlay" id="dataModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="icon"><svg><use href="#icon-refresh"/></svg></span> データの出力・取り込み
+      </div>
+      <button class="icon-btn" onclick="closeModal('dataModal')">
+        <span class="icon"><svg><use href="#icon-close"/></svg></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size: 0.82rem; color: var(--text-sub);">
+        すべてのタスク表・入力履歴・ゴミ箱データのバックアップ・復元を行えます。
+      </p>
+      <textarea id="jsonArea" class="json-textarea" placeholder="ここにバックアップデータを貼り付け..."></textarea>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn" onclick="copyDataText()">📋 コピー</button>
+        <button class="btn btn-primary" onclick="importDataText()">📥 復元・読み込み</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* カラー定義 */
+  const COLOR_OPTIONS = [
+    { key: 'rose', name: '🩷', class: 'cat-color-rose' },
+    { key: 'honey', name: '💛', class: 'cat-color-honey' },
+    { key: 'sage', name: '💚', class: 'cat-color-sage' },
+    { key: 'lavender', name: '💜', class: 'cat-color-lavender' },
+    { key: 'apricot', name: '🧡', class: 'cat-color-apricot' },
+    { key: 'sky', name: '🩵', class: 'cat-color-sky' },
+    { key: 'tea', name: '🤎', class: 'cat-color-tea' }
+  ];
+
+  const DEFAULT_CATEGORIES = [
+    { id: 'cat_1', name: '今すぐ・1週間', color: 'rose' },
+    { id: 'cat_2', name: '2週間〜1ヶ月', color: 'honey' },
+    { id: 'cat_3', name: '半年以内', color: 'sage' },
+    { id: 'cat_4', name: '期限なし', color: 'lavender' }
+  ];
+
+  const STORAGE_KEY = 'pastel_multi_todo_app_data_v8';
+
+  /* アプリ状態 */
+  let appState = {
+    currentWorkspaceId: 'default_ws',
+    trash: [],
+    historyTitles: ['部屋の掃除・片付け', '書類の整理と提出', '資格試験の勉強'],
+    workspaces: {
+      'default_ws': {
+        id: 'default_ws',
+        name: 'メインのタスク表',
+        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        tasks: [
+          { id: '1', title: '部屋の掃除・片付け', categoryId: 'cat_1', dueDate: getRelativeDateStr(2), notifyEnable: true, completed: false },
+          { id: '2', title: '書類の整理と提出', categoryId: 'cat_2', dueDate: getRelativeDateStr(14), notifyEnable: true, completed: false },
+          { id: '3', title: '資格試験の勉強', categoryId: 'cat_3', dueDate: getRelativeDateStr(90), notifyEnable: false, completed: false }
+        ]
+      }
+    }
+  };
+
+  let activeFilter = 'ALL';
+  let pendingCompleteTaskId = null;
+
+  function getRelativeDateStr(addDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + addDays);
+    return d.toISOString().split('T')[0];
+  }
+
+  function init() {
+    loadFromStorage();
+    cleanOldTrash();
+    requestNotificationPermission();
+    renderWorkspaceSelect();
+    renderCategorySelect();
+    renderFilterTabs();
+    renderHistoryDatalist();
+    renderTasks();
+    setInterval(checkNotifications, 30000);
+  }
+
+  function saveToStorage() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  }
+
+  function loadFromStorage() {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (data) {
+      try {
+        const parsed = JSON.parse(data);
+        if (parsed && parsed.workspaces) {
+          appState = parsed;
+          if (!appState.trash) appState.trash = [];
+          if (!appState.historyTitles) appState.historyTitles = [];
+        }
+      } catch(e) { console.error(e); }
+    }
+  }
+
+  function getCurrentWorkspace() {
+    if (!appState.workspaces[appState.currentWorkspaceId]) {
+      appState.currentWorkspaceId = Object.keys(appState.workspaces)[0] || 'default_ws';
+    }
+    return appState.workspaces[appState.currentWorkspaceId];
+  }
+
+  function renderHistoryDatalist() {
+    const dl = document.getElementById('taskTitleHistoryList');
+    dl.innerHTML = '';
+    if (appState.historyTitles) {
+      appState.historyTitles.forEach(title => {
+        const opt = document.createElement('option');
+        opt.value = title;
+        dl.appendChild(opt);
+      });
+    }
+  }
+
+  function addTitleToHistory(title) {
+    if (!title) return;
+    if (!appState.historyTitles) appState.historyTitles = [];
+    appState.historyTitles = appState.historyTitles.filter(t => t !== title);
+    appState.historyTitles.unshift(title);
+    if (appState.historyTitles.length > 50) appState.historyTitles.pop();
+    renderHistoryDatalist();
+  }
+
+  function renderWorkspaceSelect() {
+    const select = document.getElementById('workspaceSelect');
+    select.innerHTML = '';
+    Object.values(appState.workspaces).forEach(ws => {
+      const opt = document.createElement('option');
+      opt.value = ws.id;
+      opt.textContent = ws.name;
+      if (ws.id === appState.currentWorkspaceId) opt.selected = true;
+      select.appendChild(opt);
+    });
+  }
+
+  function switchWorkspace(wsId) {
+    if (appState.workspaces[wsId]) {
+      appState.currentWorkspaceId = wsId;
+      activeFilter = 'ALL';
+      saveToStorage();
+      renderCategorySelect();
+      renderFilterTabs();
+      renderTasks();
+    }
+  }
+
+  function promptCreateWorkspace() {
+    const name = prompt("新しいタスク管理表の名前を入力してください:", "新しいタスク表");
+    if (name && name.trim()) {
+      const newId = 'ws_' + Date.now();
+      appState.workspaces[newId] = {
+        id: newId,
+        name: name.trim(),
+        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        tasks: []
+      };
+      appState.currentWorkspaceId = newId;
+      activeFilter = 'ALL';
+      saveToStorage();
+      renderWorkspaceSelect();
+      renderCategorySelect();
+      renderFilterTabs();
+      renderTasks();
+    }
+  }
+
+  function openWorkspaceManageModal() {
+    document.getElementById('wsNameInput').value = getCurrentWorkspace().name;
+    openModal('wsModal');
+  }
+
+  function saveWorkspaceName() {
+    const ws = getCurrentWorkspace();
+    const name = document.getElementById('wsNameInput').value.trim();
+    if (name) {
+      ws.name = name;
+      saveToStorage();
+      renderWorkspaceSelect();
+      closeModal('wsModal');
+    }
+  }
+
+  function deleteCurrentWorkspace() {
+    if (Object.keys(appState.workspaces).length <= 1) {
+      alert("これ以上タスク表を削除できません。");
+      return;
+    }
+    const ws = getCurrentWorkspace();
+    if (confirm(`タスク表「${ws.name}」を削除してもよろしいですか？`)) {
+      delete appState.workspaces[ws.id];
+      appState.currentWorkspaceId = Object.keys(appState.workspaces)[0];
+      saveToStorage();
+      renderWorkspaceSelect();
+      renderCategorySelect();
+      renderFilterTabs();
+      renderTasks();
+      closeModal('wsModal');
+    }
+  }
+
+  function renderCategorySelect() {
+    const ws = getCurrentWorkspace();
+    const select = document.getElementById('taskCategory');
+    select.innerHTML = '';
+    ws.categories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat.id;
+      opt.textContent = cat.name;
+      select.appendChild(opt);
+    });
+  }
+
+  function renderFilterTabs() {
+    const ws = getCurrentWorkspace();
+    const container = document.getElementById('filterTabs');
+    container.innerHTML = '';
+
+    const allTab = document.createElement('button');
+    allTab.className = `filter-tab ${activeFilter === 'ALL' ? 'active' : ''}`;
+    allTab.textContent = `すべて (${ws.tasks.length})`;
+    allTab.onclick = () => setFilter('ALL');
+    container.appendChild(allTab);
+
+    ws.categories.forEach(cat => {
+      const count = ws.tasks.filter(t => t.categoryId === cat.id).length;
+      const tab = document.createElement('button');
+      tab.className = `filter-tab ${activeFilter === cat.id ? 'active' : ''}`;
+      tab.textContent = `${cat.name} (${count})`;
+      tab.onclick = () => setFilter(cat.id);
+      container.appendChild(tab);
+    });
+  }
+
+  function setFilter(catId) {
+    activeFilter = catId;
+    renderFilterTabs();
+    renderTasks();
+  }
+
+  function sortTasksByDueDate(tasks) {
+    return tasks.slice().sort((a, b) => {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
+      if (!a.dueDate && !b.dueDate) return 0;
+      if (!a.dueDate) return 1;
+      if (!b.dueDate) return -1;
+      return a.dueDate.localeCompare(b.dueDate);
+    });
+  }
+
+  function renderTasks() {
+    const ws = getCurrentWorkspace();
+    const listEl = document.getElementById('taskList');
+    listEl.innerHTML = '';
+
+    let filtered = ws.tasks;
+    if (activeFilter !== 'ALL') {
+      filtered = ws.tasks.filter(t => t.categoryId === activeFilter);
+    }
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">タスクはありません</div>`;
+      return;
+    }
+
+    const sorted = sortTasksByDueDate(filtered);
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    sorted.forEach(task => {
+      const cat = ws.categories.find(c => c.id === task.categoryId) || { name: '未分類', color: 'tea' };
+      const colorObj = COLOR_OPTIONS.find(c => c.key === cat.color) || COLOR_OPTIONS[0];
+
+      const item = document.createElement('div');
+      item.className = `task-item ${task.completed ? 'completed' : ''}`;
+
+      let dateHtml = '';
+      if (task.dueDate) {
+        const isUrgent = !task.completed && task.dueDate <= todayStr;
+        dateHtml = `
+          <span class="date-badge ${isUrgent ? 'urgent' : ''}">
+            <span class="icon icon-sm icon-sub"><svg><use href="#icon-calendar"/></svg></span>
+            ${task.dueDate}
+            ${isUrgent ? '<span class="icon icon-sm"><svg><use href="#icon-alert"/></svg></span>' : ''}
+          </span>
+        `;
+      }
+
+      let notifyHtml = '';
+      if (task.dueDate && (task.notifyEnable === undefined || task.notifyEnable === true || task.notifyEnable === 'true')) {
+        notifyHtml = `
+          <span class="notify-badge" title="期限当日の朝5時・3日前夜19時に自動通知">
+            <span class="icon icon-sm icon-sub"><svg><use href="#icon-bell"/></svg></span>
+          </span>
+        `;
+      }
+
+      item.innerHTML = `
+        <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} onclick="triggerTaskToggle(event, '${task.id}')">
+        <div class="task-content">
+          <div class="task-main-info">
+            <span class="cat-badge-mini ${colorObj.class}">${cat.name}</span>
+            <span class="task-title" title="${escapeHtml(task.title)}">${escapeHtml(task.title)}</span>
+          </div>
+          <div class="task-sub-info">
+            ${dateHtml}
+            ${notifyHtml}
+          </div>
+        </div>
+        <div class="task-item-actions">
+          <button class="icon-btn" onclick="openEditTaskModal('${task.id}')" title="編集">
+            <span class="icon icon-sm"><svg><use href="#icon-edit"/></svg></span>
+          </button>
+          <button class="icon-btn" onclick="deleteTask('${task.id}')" title="ゴミ箱へ移動">
+            <span class="icon icon-sm"><svg><use href="#icon-trash"/></svg></span>
+          </button>
+        </div>
+      `;
+
+      listEl.appendChild(item);
+    });
+  }
+
+  /* 確実にダイアログを出すクリック処理 */
+  function triggerTaskToggle(event, id) {
+    const ws = getCurrentWorkspace();
+    const task = ws.tasks.find(t => t.id === id);
+    if (!task) return;
+
+    if (!task.completed) {
+      // 未完了→完了にする時: デフォルトのチェック付けを一旦防止して確認ポップアップを表示
+      event.preventDefault();
+      pendingCompleteTaskId = id;
+      document.getElementById('completeConfirmText').textContent = `「${task.title}」\n本当にこのタスクを完了にしますか？`;
+      openModal('completeConfirmModal');
+    } else {
+      // 完了→未完了に戻す時
+      task.completed = false;
+      saveToStorage();
+      renderTasks();
+    }
+  }
+
+  /* ポップアップ応答処理 */
+  function closeCompleteConfirm(isYes) {
+    if (isYes && pendingCompleteTaskId) {
+      const ws = getCurrentWorkspace();
+      const task = ws.tasks.find(t => t.id === pendingCompleteTaskId);
+      if (task) {
+        task.completed = true;
+        saveToStorage();
+        renderTasks();
+      }
+    }
+    pendingCompleteTaskId = null;
+    closeModal('completeConfirmModal');
+  }
+
+  function addTask() {
+    const ws = getCurrentWorkspace();
+    const titleInput = document.getElementById('taskTitle');
+    const catSelect = document.getElementById('taskCategory');
+    const dateInput = document.getElementById('taskDueDate');
+    const notifySelect = document.getElementById('taskNotifyEnable');
+
+    const title = titleInput.value.trim();
+    if (!title) return;
+
+    addTitleToHistory(title);
+
+    const newTask = {
+      id: String(Date.now()),
+      title: title,
+      categoryId: catSelect.value || (ws.categories[0] ? ws.categories[0].id : ''),
+      dueDate: dateInput.value,
+      notifyEnable: notifySelect.value === 'true',
+      completed: false
+    };
+
+    ws.tasks.push(newTask);
+    saveToStorage();
+
+    titleInput.value = '';
+    dateInput.value = '';
+
+    renderFilterTabs();
+    renderTasks();
+  }
+
+  function deleteTask(id) {
+    const ws = getCurrentWorkspace();
+    const taskIndex = ws.tasks.findIndex(t => t.id === id);
+    if (taskIndex !== -1) {
+      const [deletedTask] = ws.tasks.splice(taskIndex, 1);
+      appState.trash.push({
+        task: deletedTask,
+        workspaceId: ws.id,
+        deletedAt: Date.now()
+      });
+      saveToStorage();
+      renderFilterTabs();
+      renderTasks();
+    }
+  }
+
+  function openEditTaskModal(id) {
+    const ws = getCurrentWorkspace();
+    const task = ws.tasks.find(t => t.id === id);
+    if (!task) return;
+
+    document.getElementById('editTaskId').value = task.id;
+    document.getElementById('editTaskTitle').value = task.title;
+    document.getElementById('editTaskDueDate').value = task.dueDate || '';
+    document.getElementById('editTaskNotifyEnable').value = (task.notifyEnable !== false && task.notifyEnable !== 'false') ? 'true' : 'false';
+
+    const catSelect = document.getElementById('editTaskCategory');
+    catSelect.innerHTML = '';
+    ws.categories.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      if (c.id === task.categoryId) opt.selected = true;
+      catSelect.appendChild(opt);
+    });
+
+    openModal('editTaskModal');
+  }
+
+  function saveTaskEdit() {
+    const ws = getCurrentWorkspace();
+    const id = document.getElementById('editTaskId').value;
+    const task = ws.tasks.find(t => t.id === id);
+
+    if (task) {
+      const title = document.getElementById('editTaskTitle').value.trim();
+      if (!title) return;
+
+      addTitleToHistory(title);
+
+      task.title = title;
+      task.categoryId = document.getElementById('editTaskCategory').value;
+      task.dueDate = document.getElementById('editTaskDueDate').value;
+      task.notifyEnable = document.getElementById('editTaskNotifyEnable').value === 'true';
+
+      saveToStorage();
+      renderFilterTabs();
+      renderTasks();
+      closeModal('editTaskModal');
+    }
+  }
+
+  function cleanOldTrash() {
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    appState.trash = appState.trash.filter(item => (now - item.deletedAt) < SEVEN_DAYS_MS);
+    saveToStorage();
+  }
+
+  function openTrashModal() {
+    cleanOldTrash();
+    const container = document.getElementById('trashList');
+    container.innerHTML = '';
+
+    if (appState.trash.length === 0) {
+      container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px;">ゴミ箱は空です（1週間で自動消去されます）</div>';
+    } else {
+      appState.trash.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'trash-item';
+        const deleteDateStr = new Date(item.deletedAt).toLocaleDateString();
+        div.innerHTML = `
+          <div>
+            <div>${escapeHtml(item.task.title)}</div>
+            <div class="trash-meta">削除日: ${deleteDateStr}</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="restoreTrashItem(${index})">復元</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+    openModal('trashModal');
+  }
+
+  function restoreTrashItem(index) {
+    const restored = appState.trash.splice(index, 1)[0];
+    if (restored) {
+      let ws = appState.workspaces[restored.workspaceId] || getCurrentWorkspace();
+      ws.tasks.push(restored.task);
+      saveToStorage();
+      renderFilterTabs();
+      renderTasks();
+      openTrashModal();
+    }
+  }
+
+  function requestNotificationPermission() {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }
+
+  function checkNotifications() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    const now = new Date();
+    const todayStr = now.toISOString().split('T')[0];
+    const currentHM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+    Object.values(appState.workspaces).forEach(ws => {
+      ws.tasks.forEach(task => {
+        if (task.completed || !task.dueDate || task.notifyEnable === false || task.notifyEnable === 'false') return;
+
+        const taskDate = new Date(task.dueDate + 'T00:00:00');
+        const todayDate = new Date(todayStr + 'T00:00:00');
+        const diffDays = Math.round((taskDate - todayDate) / (1000 * 1000 * 60 * 60 * 24));
+
+        const is3DaysBefore1900 = (diffDays === 3 && currentHM === '19:00');
+        const isSameDay0500 = (diffDays === 0 && currentHM === '05:00');
+
+        if (is3DaysBefore1900 || isSameDay0500) {
+          const timingText = isSameDay0500 ? '【本日が期限です】' : '【期限3日前です】';
+          new Notification(`${timingText} ${task.title}`, {
+            body: `期限日: ${task.dueDate}\nタスクを確認・実行しましょう！`
+          });
+        }
+      });
+    });
+  }
+
+  let tempCategories = [];
+
+  function openCatManageModal() {
+    const ws = getCurrentWorkspace();
+    tempCategories = JSON.parse(JSON.stringify(ws.categories));
+    renderCatEditList();
+    openModal('catModal');
+  }
+
+  function renderCatEditList() {
+    const container = document.getElementById('catEditList');
+    container.innerHTML = '';
+
+    tempCategories.forEach((cat, index) => {
+      const row = document.createElement('div');
+      row.className = 'cat-edit-item';
+
+      let colorOptionsHtml = COLOR_OPTIONS.map(co => `
+        <option value="${co.key}" ${co.key === cat.color ? 'selected' : ''}>${co.name}</option>
+      `).join('');
+
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(cat.name)}" onchange="tempCategories[${index}].name = this.value.trim()">
+        <select style="font-size:0.8rem; padding:4px;" onchange="tempCategories[${index}].color = this.value">
+          ${colorOptionsHtml}
+        </select>
+        <button class="icon-btn" onclick="moveCategory(${index}, -1)" ${index === 0 ? 'disabled style="opacity:0.2"' : ''}>
+          <span class="icon icon-sm"><svg><use href="#icon-arrow-up"/></svg></span>
+        </button>
+        <button class="icon-btn" onclick="moveCategory(${index}, 1)" ${index === tempCategories.length - 1 ? 'disabled style="opacity:0.2"' : ''}>
+          <span class="icon icon-sm"><svg><use href="#icon-arrow-down"/></svg></span>
+        </button>
+        <button class="icon-btn" onclick="removeTempCategory(${index})">
+          <span class="icon icon-sm"><svg><use href="#icon-trash"/></svg></span>
+        </button>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  function addNewCategoryField() {
+    tempCategories.push({
+      id: 'cat_' + Date.now(),
+      name: '新規カテゴリ',
+      color: COLOR_OPTIONS[tempCategories.length % COLOR_OPTIONS.length].key
+    });
+    renderCatEditList();
+  }
+
+  function moveCategory(index, direction) {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= tempCategories.length) return;
+    const temp = tempCategories[index];
+    tempCategories[index] = tempCategories[targetIndex];
+    tempCategories[targetIndex] = temp;
+    renderCatEditList();
+  }
+
+  function removeTempCategory(index) {
+    if (tempCategories.length <= 1) {
+      alert("カテゴリは最低1つ必要です。");
+      return;
+    }
+    tempCategories.splice(index, 1);
+    renderCatEditList();
+  }
+
+  function saveCategories() {
+    const ws = getCurrentWorkspace();
+    ws.categories = JSON.parse(JSON.stringify(tempCategories));
+
+    const validIds = ws.categories.map(c => c.id);
+    const defaultCatId = ws.categories[0].id;
+
+    ws.tasks.forEach(task => {
+      if (!validIds.includes(task.categoryId)) task.categoryId = defaultCatId;
+    });
+
+    saveToStorage();
+    renderCategorySelect();
+    renderFilterTabs();
+    renderTasks();
+    closeModal('catModal');
+  }
+
+  function openDataModal() {
+    document.getElementById('jsonArea').value = JSON.stringify(appState, null, 2);
+    openModal('dataModal');
+  }
+
+  function copyDataText() {
+    const area = document.getElementById('jsonArea');
+    area.select();
+    document.execCommand('copy');
+    alert("バックアップデータをコピーしました！");
+  }
+
+  function importDataText() {
+    const text = document.getElementById('jsonArea').value.trim();
+    if (!text) return;
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed && parsed.workspaces) {
+        appState = parsed;
+        saveToStorage();
+        renderWorkspaceSelect();
+        renderCategorySelect();
+        renderFilterTabs();
+        renderHistoryDatalist();
+        renderTasks();
+        closeModal('dataModal');
+        alert("データを正常に復元・更新しました！");
+      }
+    } catch(e) {
+      alert("データの読み込みに失敗しました。");
+    }
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  init();
+</script>
 </body>
 </html>
